@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>藤沢漁 | 波の下、深淵から採る活きた一級品</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* デザインテーマ設定 */
+        :root {
+            --color-main: #0A345C; /* ディープオーシャンブルー */
+            --color-accent: #FFC300; /* サンライズイエロー */
+            --color-base: #D1E8E2; /* シーフォームグリーン */
+        }
+        .text-main { color: var(--color-main); }
+        .bg-main { background-color: var(--color-main); }
+        .text-accent { color: var(--color-accent); }
+        .bg-accent { background-color: var(--color-accent); }
+        .bg-base { background-color: var(--color-base); }
+        
+        body { font-family: 'Noto Sans JP', 'Inter', sans-serif; color: #333; }
+        h1, h2, h3 { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; } /* 見出しは太く */
+
+        /* ヒーローセクションの背景オーバーレイ */
+        .hero-overlay {
+            background: linear-gradient(to top, rgba(10, 52, 92, 0.8) 0%, rgba(10, 52, 92, 0.2) 100%);
+        }
+        
+        /* 画像ローディングスピナー */
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--color-accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* アコーディオンアニメーション */
+        .accordion-content {
+            transition: all 0.3s ease-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .accordion-item[data-open="true"] .accordion-content {
+            max-height: 200px; /* 十分な高さを設定 */
+            padding-top: 1rem;
+        }
+        .accordion-item[data-open="true"] .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ナビゲーションバー -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <a href="#" class="text-3xl font-extrabold text-main tracking-widest">藤沢漁</a>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#concept" class="text-gray-700 hover:text-main transition duration-300 font-semibold">コンセプト</a>
+                <a href="#products" class="text-gray-700 hover:text-main transition duration-300 font-semibold">商品一覧</a>
+                <a href="#gallery" class="text-gray-700 hover:text-main transition duration-300 font-semibold">ギャラリー</a>
+                <a href="#qa" class="text-gray-700 hover:text-main transition duration-300 font-semibold">FAQ</a>
+                <a href="#access" class="text-gray-700 hover:text-main transition duration-300 font-semibold">店舗情報</a>
+            </nav>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-main focus:outline-none focus:ring-2 focus:ring-main">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden absolute w-full bg-white shadow-xl py-2 z-40 border-t border-base">
+            <a href="#concept" class="block px-4 py-2 text-gray-700 hover:bg-base">コンセプト</a>
+            <a href="#products" class="block px-4 py-2 text-gray-700 hover:bg-base">商品一覧</a>
+            <a href="#gallery" class="block px-4 py-2 text-gray-700 hover:bg-base">ギャラリー</a>
+            <a href="#qa" class="block px-4 py-2 text-gray-700 hover:bg-base">FAQ</a>
+            <a href="#access" class="block px-4 py-2 text-gray-700 hover:bg-base">店舗情報</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ヒーローセクション -->
+        <section id="hero" class="relative h-[80vh] flex items-center justify-center text-white overflow-hidden">
+            <!-- AI生成画像コンテナ -->
+            <div id="hero-image-container" class="absolute inset-0 w-full h-full">
+                <!-- 初期ローディングスピナー -->
+                <div class="loading-spinner absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
+            </div>
+            <div class="hero-overlay absolute inset-0"></div>
+            
+            <div class="relative z-10 text-center max-w-5xl px-4">
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold mb-6 leading-tight shadow-text">
+                    波の下、光の届かぬ深淵から。<br>藤沢漁が採る、活きた海の「一級品」。
+                </h1>
+                <p class="text-lg sm:text-2xl font-medium text-base mb-8">
+                    藤沢の漁師が潜り、選び抜く。最高の鮮度とストーリーをあなたの食卓へ。
+                </p>
+                <a href="#products" class="inline-block bg-accent text-main font-bold py-3 px-10 rounded-full shadow-xl hover:bg-yellow-400 transition duration-300 transform hover:scale-105">
+                    今週の採りたてを見る
+                </a>
+            </div>
+        </section>
+
+        <!-- コンセプトセクション -->
+        <section id="concept" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-main mb-16 border-b-4 border-accent inline-block pb-1">
+                    コンセプト
+                </h2>
+                <div class="md:flex md:space-x-12 items-center">
+                    <div class="md:w-1/2 mb-8 md:mb-0">
+                        <h3 class="text-3xl font-bold mb-4 text-gray-800">海の「宝探し」を食卓へ。持続可能な藤沢の採り漁。</h3>
+                        <p class="text-gray-600 leading-relaxed text-lg mb-6">
+                            私たちの漁は、網やトロールを使いません。藤沢の海を知り尽くした漁師が、ウェットスーツを着て海中や海底に潜り、**魚介を一匹一匹、一個一個、直接手で採集**します。これは、海の環境に最も負荷をかけず、乱獲の心配がない、持続可能な漁法です。
+                        </p>
+                        <p class="text-gray-600 leading-relaxed text-lg">
+                            市場を通さず、深海のベストコンディションにある「一級品」だけを選び抜くため、お届けする鮮度と品質は格別です。藤沢漁は、単に魚介を採るだけでなく、**海の健康を守り、活きた感動を伝える**ことを使命としています。
+                        </p>
+                    </div>
+                    <!-- AI生成画像コンテナ -->
+                    <div id="concept-image-container" class="md:w-1/2 h-80 bg-base rounded-xl overflow-hidden shadow-xl flex items-center justify-center">
+                         <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- おすすめ商品セクション -->
+        <section id="products" class="py-16 md:py-24 bg-base">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-main mb-16 border-b-4 border-accent inline-block pb-1">
+                    おすすめの採りたて商品
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+                    <!-- 商品1 -->
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden hover:shadow-main transition duration-300">
+                        <!-- AI生成画像コンテナ -->
+                        <div id="product1-image-container" class="h-60 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-main">活〆天然マダイ（深海一本釣り）</h3>
+                            <p class="text-sm font-semibold text-accent mb-4">#究極の鮮度 #一本釣り</p>
+                            <p class="text-gray-700 text-base">潮の流れの速い深海で育った大型の天然マダイを、漁師が直接活〆処理。身が締まり、上品な脂と旨味が際立ちます。刺身、塩焼き、鯛めしに最適です。</p>
+                        </div>
+                    </div>
+
+                    <!-- 商品2 -->
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden hover:shadow-main transition duration-300">
+                        <!-- AI生成画像コンテナ -->
+                        <div id="product2-image-container" class="h-60 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-main">藤沢産ムラサキウニ（海底手採り）</h3>
+                            <p class="text-sm font-semibold text-accent mb-4">#手採り限定 #濃厚な甘み</p>
+                            <p class="text-gray-700 text-base">漁師が潜水し、岩場の奥深くから一粒ずつ選別して手採り。濃厚な甘みと磯の香りが特徴の高級品です。ミョウバン不使用のため、ウニ本来の味を楽しめます。</p>
+                        </div>
+                    </div>
+
+                    <!-- 商品3 -->
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden hover:shadow-main transition duration-300">
+                        <!-- AI生成画像コンテナ -->
+                        <div id="product3-image-container" class="h-60 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold mb-2 text-main">旬の海底採集アソートセット</h3>
+                            <p class="text-sm font-semibold text-accent mb-4">#季節の恵み #究極のおまかせ</p>
+                            <p class="text-gray-700 text-base">その日採れたばかりのサザエ、アワビ、イセエビなど、海底の多様な恵みを詰め合わせたセット。何が入るかはお楽しみの、究極の鮮度体験。</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ギャラリーセクション -->
+        <section id="gallery" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-main mb-16 border-b-4 border-accent inline-block pb-1">
+                    漁師の仕事 - ギャラリー
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                    <!-- ギャラリー1: 出発シーン -->
+                    <div class="group relative rounded-xl overflow-hidden shadow-2xl">
+                        <div id="gallery1-image-container" class="h-72 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="absolute inset-0 bg-main bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+                            <p class="text-white text-lg font-semibold p-4 text-center">漁師がウェットスーツで海中へ入っていく、ダイナミックな出発シーン。</p>
+                        </div>
+                    </div>
+
+                    <!-- ギャラリー2: 水中採集 -->
+                    <div class="group relative rounded-xl overflow-hidden shadow-2xl">
+                        <div id="gallery2-image-container" class="h-72 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="absolute inset-0 bg-main bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+                            <p class="text-white text-lg font-semibold p-4 text-center">海底でムラサキウニを手採りしている瞬間の、クリアで美しい水中写真。</p>
+                        </div>
+                    </div>
+
+                    <!-- ギャラリー3: 活きた鮮度 -->
+                    <div class="group relative rounded-xl overflow-hidden shadow-2xl">
+                        <div id="gallery3-image-container" class="h-72 bg-gray-200 flex items-center justify-center">
+                            <div class="loading-spinner"></div>
+                        </div>
+                        <div class="absolute inset-0 bg-main bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-500">
+                            <p class="text-white text-lg font-semibold p-4 text-center">採れたての魚介類が、まだ活きている状態で並べられた鮮度感あふれる写真。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- よくある質問 (Q&A) セクション -->
+        <section id="qa" class="py-16 md:py-24 bg-base">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-main mb-12 border-b-4 border-accent inline-block pb-1">
+                    よくあるご質問 (FAQ)
+                </h2>
+                <div class="space-y-4">
+                    <!-- Q&A 1 -->
+                    <div class="accordion-item bg-white p-6 rounded-lg shadow-md cursor-pointer" data-open="false">
+                        <div class="flex justify-between items-center text-main font-bold text-lg" onclick="toggleAccordion(this.closest('.accordion-item'))">
+                            <span>Q1: 配送中の鮮度が心配です。</span>
+                            <svg class="w-5 h-5 transition-transform duration-300 accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div class="accordion-content">
+                            <p class="text-gray-700">A: 漁獲後すぐに特殊な保冷梱包を行い、最短で翌日にお届けします。活魚・活貝は酸素充填を行い、鮮度を最大限保つため、万全の体制でお送りしています。</p>
+                        </div>
+                    </div>
+                    <!-- Q&A 2 -->
+                    <div class="accordion-item bg-white p-6 rounded-lg shadow-md cursor-pointer" data-open="false">
+                        <div class="flex justify-between items-center text-main font-bold text-lg" onclick="toggleAccordion(this.closest('.accordion-item'))">
+                            <span>Q2: 海中採集は環境に負担をかけませんか？</span>
+                            <svg class="w-5 h-5 transition-transform duration-300 accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div class="accordion-content">
+                            <p class="text-gray-700">A: 乱獲を防ぐため、採集量やサイズ規定を厳守しています。また、資源保護のため、漁場ローテーションや稚魚放流にも積極的に取り組んでおり、持続可能な漁業を実践しています。</p>
+                        </div>
+                    </div>
+                    <!-- Q&A 3 -->
+                    <div class="accordion-item bg-white p-6 rounded-lg shadow-md cursor-pointer" data-open="false">
+                        <div class="flex justify-between items-center text-main font-bold text-lg" onclick="toggleAccordion(this.closest('.accordion-item'))">
+                            <span>Q3: 注文からどれくらいで届きますか？</span>
+                            <svg class="w-5 h-5 transition-transform duration-300 accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div class="accordion-content">
+                            <p class="text-gray-700">A: 漁獲状況によりますが、通常はご注文（または決済確認）から3〜5日以内に発送いたします。悪天候や海の状況によって遅れる可能性がございますので、ご了承ください。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 店舗情報セクション -->
+        <section id="access" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-main mb-16 border-b-4 border-accent inline-block pb-1">
+                    店舗情報・アクセス
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                    <!-- 店舗詳細 -->
+                    <div class="space-y-6 p-6 bg-base rounded-xl shadow-xl">
+                        <p class="text-2xl font-bold text-gray-800">藤沢漁 | 江の島漁港直営事務所</p>
+                        <div class="space-y-2">
+                            <p><span class="font-semibold text-main">所在地:</span> 神奈川県藤沢市江の島2-1-1 (江の島漁港直営事務所)</p>
+                            <p><span class="font-semibold text-main">電話番号:</span> <a href="tel:0466112233" class="text-main hover:underline">0466-11-2233</a></p>
+                            <p><span class="font-semibold text-main">営業時間:</span> 9:00 - 17:00 (土日祝は休漁のため休業)</p>
+                            <p><span class="font-semibold text-main">E-mail:</span> <a href="mailto:info@fujisawagyo.jp" class="text-main hover:underline">info@fujisawagyo.jp</a></p>
+                        </div>
+                        <p class="text-sm text-gray-600 border-t pt-4">※実店舗販売は行っておらず、主にオンラインでの発送と漁業活動を行っています。見学をご希望の場合は事前にお問い合わせください。</p>
+                    </div>
+                    <!-- 地図 (プレースホルダー) -->
+                    <div class="h-80 w-full rounded-xl overflow-hidden shadow-xl border-4 border-accent">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3258.460830919992!2d139.48002631524385!3d35.30591148028247!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35690184b9015967%3A0x8ff6289b5c3d4f40!2z5rC45rK744Oh44Kq44Kr!5e0!3m2!1sja!2sjp!4v1628755200000!5m2!1sja!2sjp"
+                            width="100%"
+                            height="100%"
+                            style="border:0;"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="江の島漁港の地図"
+                        ></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-main text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 藤沢漁. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Mobile Menu, Accordion, and Image Generation -->
+    <script>
+        // --- Mobile Menu Toggle Logic ---
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(item => {
+            item.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // --- Accordion Toggle Logic (FAQ) ---
+        function toggleAccordion(item) {
+            const isOpen = item.getAttribute('data-open') === 'true';
+            // すべて閉じる
+            document.querySelectorAll('.accordion-item').forEach(el => {
+                el.setAttribute('data-open', 'false');
+            });
+            // クリックされたものだけ開く/閉じる
+            if (!isOpen) {
+                item.setAttribute('data-open', 'true');
+            }
+        }
+
+        // --- AI Image Generation Logic (Sequential) ---
+        
+        // Configuration
+        const apiKey = ""; // APIキーはCanvas環境で自動的に提供されます
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+
+        // 必要な画像とそのプロンプトのリスト (合計8枚)
+        const imageTasks = [
+            { id: 'hero-image', prompt: 'A diver wearing a wetsuit descending into the deep blue ocean water near Fujisawa, Japan, with a single ray of sunlight cutting through the water. Dynamic, high-quality underwater photography, emphasizing the deep sea.', containerId: 'hero-image-container', aspectRatio: '16:9' },
+            { id: 'concept-image', prompt: 'A hand wearing a diving glove carefully selecting a large abalone from a rocky seabed in clear, blue water. Environmental and careful collection process. High detail, natural lighting.', containerId: 'concept-image-container', aspectRatio: '4:3' },
+            { id: 'product1-image', prompt: 'A large, freshly caught natural sea bream (Madai) with vibrant red scales, displayed on ice with an emphasis on freshness. Studio product photography.', containerId: 'product1-image-container', aspectRatio: '4:3' },
+            { id: 'product2-image', prompt: 'Close-up of fresh, raw Murasaki Uni (purple sea urchin) roe placed in a clean wooden box (uni-box), showing rich color and texture. Luxurious and fresh food photography.', containerId: 'product2-image-container', aspectRatio: '4:3' },
+            { id: 'product3-image', prompt: 'An assortment of fresh seafood, including live turban shells (sazae), abalone, and Japanese spiny lobster (Ise-ebi), resting on wet seaweed on a fishing boat deck, showing extreme freshness.', containerId: 'product3-image-container', aspectRatio: '4:3' },
+            { id: 'gallery1-image', prompt: 'A Japanese fisherman in a wetsuit, wearing a mask and snorkel, standing on the edge of a small fishing boat, ready to dive into the ocean near Enoshima, Fujisawa. Dynamic scene, early morning sunlight.', containerId: 'gallery1-image-container', aspectRatio: '4:3' },
+            { id: 'gallery2-image', prompt: 'A beautiful, clear underwater scene showing a diver gently hand-collecting scallops or sea urchins from a vibrant, healthy seabed. Clean, high-resolution photo.', containerId: 'gallery2-image-container', aspectRatio: '4:3' },
+            { id: 'gallery3-image', prompt: 'A wooden crate filled with diverse, freshly hand-collected shellfish (sazae, clams, etc.) covered in sea spray, viewed from above on a clean boat deck. Focus on texture and freshness.', containerId: 'gallery3-image-container', aspectRatio: '4:3' },
+        ];
+
+        /**
+         * Exponential backoffでAPI呼び出しをラップする
+         * @param {Object} payload - APIへのペイロード
+         * @param {number} maxRetries - 最大リトライ回数
+         * @returns {Promise<Object>} APIレスポンス
+         */
+        async function fetchWithExponentialBackoff(payload, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error(`API Error (Status: ${response.status}):`, errorBody);
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        console.error("Max retries reached. Failing.", error);
+                        throw error;
+                    }
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    console.warn(`Attempt ${i + 1} failed. Retrying in ${delay / 1000}s...`, error);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        /**
+         * 画像を生成し、指定されたコンテナに表示する
+         * @param {string} prompt - 画像生成プロンプト
+         * @param {string} containerId - 画像を表示するコンテナのDOM ID
+         */
+        async function fetchImage(prompt, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // ローディングスピナーを表示
+            container.innerHTML = `<div class="loading-spinner"></div>`;
+            container.classList.add('flex', 'items-center', 'justify-center');
+
+            const payload = { 
+                instances: [{ prompt: prompt }], 
+                parameters: { "sampleCount": 1 } 
+            };
+
+            try {
+                const result = await fetchWithExponentialBackoff(payload);
+                
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const base64Data = result.predictions[0].bytesBase64Encoded;
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+                    
+                    // 画像要素を作成
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.alt = prompt;
+                    
+                    // ヒーローセクション専用のスタイル
+                    if (containerId === 'hero-image-container') {
+                         img.className = 'w-full h-full object-cover';
+                    } else {
+                        img.className = 'w-full h-full object-cover rounded-xl'; // 他のセクション
+                    }
+
+                    // コンテナを更新して画像を表示
+                    container.innerHTML = '';
+                    container.appendChild(img);
+                    container.classList.remove('flex', 'items-center', 'justify-center');
+                } else {
+                    throw new Error('Image generation failed: No image data returned.');
+                }
+            } catch (error) {
+                console.error(`Error generating image for prompt "${prompt}":`, error);
+                // エラー時にはプレースホルダーを表示
+                container.innerHTML = `<p class="text-sm text-red-500 p-4 text-center">画像の生成に失敗しました: ${error.message}</p>`;
+            }
+        }
+
+        /**
+         * 全ての画像を順番に生成する（逐次処理）
+         */
+        async function generateAllImagesSequentially() {
+            for (const task of imageTasks) {
+                console.log(`Generating image for: ${task.id}`);
+                await fetchImage(task.prompt, task.containerId);
+            }
+            console.log('All images have been generated sequentially.');
+        }
+
+        // ページロード完了後に画像生成を開始
+        window.onload = generateAllImagesSequentially;
+
+    </script>
+
+</body>
+</html>
